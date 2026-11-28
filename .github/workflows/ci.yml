@@ -1,0 +1,29 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv run --with ruff ruff check .
+      - run: |
+          uv run python -c "
+          from app.schema import connect, get_schema
+          from app.sql_agent import is_safe_sql
+          conn = connect(':memory:')
+          assert 'CREATE TABLE' in get_schema(conn)
+          assert is_safe_sql('SELECT name FROM employees')
+          assert is_safe_sql('WITH x AS (SELECT 1) SELECT * FROM x')
+          assert not is_safe_sql('DROP TABLE employees')
+          assert not is_safe_sql('DELETE FROM employees')
+          assert not is_safe_sql('SELECT 1; DROP TABLE employees')
+          n = conn.execute('SELECT COUNT(*) FROM employees').fetchone()[0]
+          assert n == 6
+          print('guard ok, employees:', n)
+          "

@@ -1,0 +1,13 @@
+LICENSE
+README.md
+pyproject.toml
+app/__init__.py
+app/config.py
+app/main.py
+app/schema.py
+app/sql_agent.py
+text_to_sql.egg-info/PKG-INFO
+text_to_sql.egg-info/SOURCES.txt
+text_to_sql.egg-info/dependency_links.txt
+text_to_sql.egg-info/requires.txt
+text_to_sql.egg-info/top_level.txt
